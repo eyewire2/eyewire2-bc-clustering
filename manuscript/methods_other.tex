@@ -16,6 +16,7 @@ Morphological features were computed using custom Python functions and \texttt{M
 (\textit{ix}) median path length of intermediate and terminal segments, and
 (\textit{x}) diameter (of the equal-area circle) and perimeter of the $xy$ convex hull of the dendrites (or for BCs, the axon terminals).
 For the BC-only feature space we used only principal components of $p(z)$, total neurite length, hull diameter and perimeter, and summary statistics of radii and path angles (the initial BC clustering used the number of tips and the ribbon count instead of path angles, see Bipolar cell typing).
+For BCs, the functional PCA was weighted to avoid domination by abundant types: each cell was replicated according to the inverse density of its median stratification depth (Gaussian kernel density estimate), resulting in integer weights between $1$ and $4$.
 
 \subsubsection*{Expert annotations}
 Cell type and class assignments were updated iteratively during the curation of this dataset (see also ~\hyperref[sec:results_human_in_the_loop]{Human-in-the-loop}). For this we relied on expert annotations that were guided using machine learning tools including supervised classification and unsupervised clustering.
