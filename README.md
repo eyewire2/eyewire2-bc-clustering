@@ -1,0 +1,27 @@
+from MS:
+To identify most of the BCs in the volume, we collected all segments ($n=$\nSegWithRibbons) with a ribbon count $>35$; this threshold is based on ribbon counts in manually identified BCs. Through manual inspection of subsets, we confirmed that most of these segments were indeed BCs: Since the majority of these had not been proofread yet, we applied a combination of quality filters to remove cells that were incomplete or still required significant proofreading. Specifically, we removed cells with a height $(max(z) - min(z))<10~\mu$m to reject cells too close to the upper boundary of the volume. Further, we removed cells that had incorrect neurites attached, by computing a convex hull for each cell, and filtering all cells with a perimeter $p>300$, a diameter $d>80$, or $p/(d \pi) > 1.35$.  
+Segments with $\leq35$ ribbons could often not be identified as a BC; these segments may include (\textit{i}) cells from other cell classes with erroneously detected ribbons, (\textit{ii}) incomplete BC segments, and (\textit{iii}) possibly degenerated BCs with low ribbon counts. Therefore, applying this threshold also meant excluding BCs with fewer ribbons from our analysis.
+
+We then clustered the remaining \nTrackedBCs cells using Leiden clustering (neighbors$=5$, resolution$=2$). In each cluster, we removed cells that were outliers in hull perimeter using a robust z-score approach. Specifically, for each cluster we computed the median hull perimeter $\tilde{p}$ and the inter-quartile range $IQR$, and scored each cell by its deviation from the cluster median, both in raw units ($\delta_\text{abs} = p - \tilde{p}$) and normalized by the $IQR$ ($\delta_\text{rel} = (p - \tilde{p}) / IQR$). Cells ($n\approx300$) were excluded if $|\delta_\text{rel}| > 2.5$ or $|\delta_\text{abs}| > 30$.
+%The remaining segments ($n=41,581$) were almost all good-quality BCs, which we next clustered in a multi-step procedure.
+
+Similar to previous studies \cite{Helmstaedter2013innerPlexiform, greene2016analogous, Behrens2016-bipolars}, we used stratification profiles as the main feature together with a few other morphological features. As most of the BCs were incomplete (i.e. lacking dendrites and, in many cases, soma) due to the boundaries of the reconstructed volume, we decided to clip all BC skeletons above $z=25$ to align them better.
+Features were normalized and clustered using the Leiden algorithm at two resolutions: a coarse partition ($k = 20$ neighbors, resolution$=1$) and a fine partition ($k=10$ neighbors, resolution$=5$), resulting in $18$ and $80$ clusters, respectively.
+
+To identify coarse clusters containing multiple types we computed the coverage for all coarse clusters. Coarse clusters exceeding a mean count of $1.5$ cells in occupied areas were flagged and re-clustered using the fine Leiden partition, replacing their coarse cluster label with the corresponding fine-grained assignment.
+The resulting set of clusters was then subjected to an iterative merging procedure, in which pairs of clusters were merged if they were sufficiently similar in hull diameter, dendritic depth (characterized by the $5^{th}$ depth percentile) and the normalized feature space. This resulted in $15$ merged clusters, each corresponding to one of the known BC types.
+After that we did one final step of human expert refinement (also making use of the mosaics), to remove e.g. obvious mosaic violating cells and to better separate t8 and t9 BCs. As described above, we then trained a random forest classifier to predict type labels for both labeled and unlabeled BCs. Since this initial clustering, more BCs were proofread and identified and therefore added to the dataset.
+
+---
+
+## Code provenance (added by Claude Code, 2026-12-14)
+
+This repo is a snapshot of the code used for the initial BC typing. See [NOTES.md](NOTES.md) for the step -> code map.
+
+- **eyewire2-morphological-clustering** @ `51c924b` (2026-03-27, "save BC resource paper version"): `src/utils/`, notebooks. Notebook lineage: `FDA-embeddings_BCs_marg_resid` (2026-02-04) -> `BC_clustering_v1` -> `(DO NOT RUN) BC_clustering_resource_paper` (2026-03-11 copy).
+- **eyewire2-datajoint**: no tags or version bumps back then (`pyproject` was `0.1.0` throughout), so versions are commits:
+  - **`b088c55` (2026-02-03, "update bounds")** is the best estimate for the clustering run. The latest dates in the notebook's data and outputs are 2026-02-05/06 (classifier `MP-2026-02-05`, label sheet 2026-01-23), and the relevant tables (z-density with `zlim`, MorphoPy stats, convex hull) were last touched on or before this commit. `src/datajoint_tables/{convex_hull,density_z,morphopy_stats*,utils_morphopy,utils_coverage}` are from it.
+  - `d1535fd` (2026-03-26) is the datajoint HEAD when the notebook was frozen; `ribbon_counts.py` is from it (the table was added 2026-03-05, after the run, so it is not what the clustering used).
+  - Database: `ageuler_eyewire_ii_morph_bcs` (`aug=False`), z-density `z_dens_id=3`, spreadsheet `spsh_id=2`.
+- Pinned deps in morphological-clustering at that time: `datajoint>=0.14.6`, `morphopy>=0.7.3`, `skeliner==0.2.6`.
+- **Uncertain**: the ribbon-threshold candidate pickle is dated 2026-02-19, i.e. after the 02-05/06 outputs, so the notebook may have been re-run or edited later than `b088c55`. Treat `b088c55`..`d1535fd` as the possible range; the relevant tables are unchanged between them except small edits in `morphopy_stats*`.
