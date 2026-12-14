@@ -1,0 +1,39 @@
+\subsubsection*{Density profiles}
+From each warped skeleton, we computed three-dimensional neuritic density profiles in cylindrical coordinates $(r, \theta, z)$ centered on the soma (for BCs, on the length-weighted $xy$ centroid of the arbor); for this we excluded the soma and for RGCs we also excluded the axon.
+Each edge of the skeleton was assigned a mass equal to its length, and these masses were accumulated into a 3D histogram on a user-defined grid. To separate structure at different orders of spatial dependence, we normalized each histogram to a probability distribution $p(r, \theta, z)$ and decomposed it into 1D marginals $p(r)$, $p(\theta)$, $p(z)$ and 2D marginals $p(r, \theta)$, $p(r, z)$, $p(\theta, z)$. Pairwise residuals were defined as the deviation of each 2D marginal from the product of the corresponding 1D marginals (i.e., the distribution expected under independence), e.g.\ $p(r, \theta) - p(r)\,p(\theta)$, isolating the component of joint structure not explained by the two axes independently.
+
+\subsubsection*{Features}
+Morphological features were computed using custom Python functions and \texttt{MorphoPy} \cite{laturnus2020morphopy}. Features included: 
+
+(\textit{i}) number of tips and branch-points,
+(\textit{ii}) principal components from weighted functional principal component analysis (PCA) of the 1D marginals $p(r)$, $p(\theta)$, $p(z)$ and the $p(r, z)$ 2D residual profile,
+(\textit{iii}) total neurite length within the grid,
+(\textit{iv}) percentiles of the 1D~z density profile (not used as features; for visualization and BC sample weighting),
+(\textit{v}) z-position of the soma,
+(\textit{vi}) median tortuosity,
+(\textit{vii}) summary statistics of branch angles and path angles (between neighboring nodes without a branch point),
+(\textit{viii}) summary statistics of neurite radii,
+(\textit{ix}) median path length of intermediate and terminal segments, and
+(\textit{x}) diameter (of the equal-area circle) and perimeter of the $xy$ convex hull of the dendrites (or for BCs, the axon terminals).
+For the BC-only feature space we used only principal components of $p(z)$, total neurite length, hull diameter and perimeter, and summary statistics of radii and path angles (the initial BC clustering used the number of tips and the ribbon count instead of path angles, see Bipolar cell typing).
+
+\subsubsection*{Expert annotations}
+Cell type and class assignments were updated iteratively during the curation of this dataset (see also ~\hyperref[sec:results_human_in_the_loop]{Human-in-the-loop}). For this we relied on expert annotations that were guided using machine learning tools including supervised classification and unsupervised clustering.
+%
+Cell information was organized in a shared spreadsheet, where different experts contributed to label cell class and type information to proofread cells. To facilitate this process, we developed \texttt{MorphoTyper} (see \Cref{table:table_tools}), a web-based tool specifically for retinal connectome data exploration, derived from FlyWire Codex \cite{Dorkenwald2024flywire}.
+%(\shorturl{https://codex-mouse.pniapps.org/ew2/morpho\_typer})
+
+\subsubsection*{Classification}
+To determine the class and type of proofread cells, we used random forest classifiers from the Python package $scikit-learn$ \cite{scikit-learn}.
+%Initially we used Eyewire I data and labels \cite{Bae2018eyewire1} to classify RGC types
+Human expert labels were split into a training, calibration, and test set, using stratified sampling, with special handling for singleton classes, which were retained in the training set.
+The random forest classifiers were trained with $500$ estimators on the training set using balanced class weights to account for imbalanced class distributions.
+To obtain well-calibrated probability estimates, we applied sigmoid calibration using \texttt{CalibratedClassifierCV} (from the \texttt{sklearn.calibration} package) on the calibration set. The classifier labels and the respective confidences were then provided back to the human expert annotators. As the dataset and the number of available annotations grew, we iteratively updated the classifiers.
+
+\subsubsection*{Clustering}
+Graph-based clustering was performed using the Leiden algorithm \cite{traag2019leiden} implemented in \texttt{scanpy} \cite{wolf2018scanpy} to obtain both RGC and BC clusters that we compared to human annotations. We used these clusters to detect outliers, propose new types and to propose candidate cells for known cell-types. To this end, we implemented a pipeline that leverages both cluster membership and nearest-neighbor connectivity.
+%If a clear majority of labeled cells within a cluster had the same label, we considered the rest of the cluster as candidates for that cell type. Specifically, we identified ``majority clusters'' where either a minimum number of cells of a given type were present or where cells of that type constituted a substantial fraction of the cluster. Unlabeled cells within these majority clusters were proposed as candidates for labeling. Additionally, cells that were already labeled but belonged to a different cell type were flagged for potential relabeling if they fell within a majority cluster dominated by another type.
+
+For each known cell type, we identified outlier cells belonging to singleton clusters or clusters where that type represented $<15$\% of the population. We then identified ``majority clusters'', which contained either at least $3$ cells of the target type or where that target type comprised $>40$\% of the cluster. Unlabeled cells within majority clusters were proposed as high-confidence candidates, and mislabeled cells were proposed for relabeling when outnumbered by the correct type.
+%
+For cell types with fewer than $5$ candidates, we performed connectivity-based search using the nearest-neighbor graph, identifying unlabeled cells with edge weights $>0.3$ to non-outlier reference cells. When sufficient reference cells existed, we required cumulative connectivity weights of $\geq1.0$. Candidates were cross-validated against other cell types and excluded if they showed $1.5$~times stronger connectivity to an alternative type. Finally, clusters not assigned to any known cell type and containing at least $10$ cells with $<50$\% labeled were flagged as potential novel cell types.
