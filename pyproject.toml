@@ -1,7 +1,27 @@
 [project]
 name = "eyewire2-bc-clustering"
 version = "0.1.0"
-description = "Add your description here"
+description = "Code of the initial BC typing (resource paper) and a replication of its clustering from the exported dataframe"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = []
+requires-python = ">=3.12,<3.13"
+# Versions pinned to eyewire2-morphological-clustering's uv.lock as of the clustering run
+# (lock @ 208cd36, last change before 2026-02-06), so the replication uses the same algorithms.
+dependencies = [
+    "anndata==0.12.6",
+    "cell-mosaics==0.1.0",
+    "igraph==1.0.0",
+    "leidenalg==0.11.0",
+    "matplotlib",
+    "numba==0.62.1",
+    "numpy==2.3.4",
+    "pandas==2.3.3",
+    "pyarrow",
+    "pynndescent==0.5.13",
+    "pyyaml",
+    "scanpy==1.11.5",
+    "scikit-learn==1.7.2",
+    "scipy==1.16.3",
+    "seaborn",
+    "shapely==2.1.2",
+    "umap-learn==0.5.9.post2",
+]

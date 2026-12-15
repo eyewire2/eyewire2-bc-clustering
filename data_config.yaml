@@ -1,0 +1,5 @@
+# Paths are relative to this file. The data lives in the shared eyewire2-data folder
+# (huggingface.co/datasets/eulerlab/eyewire2-data), placed next to this repo as in eyewire2-figures.
+root: "../huggingface/eyewire2-data"
+# df_train2 of notebooks/clustering/BC_clustering_resource_paper.ipynb (run 2026-02-06), trimmed
+bc_clustering_df: "../huggingface/eyewire2-data/data-em/dataframes/df_bc_clustering_2026-02-06-11h.parquet"
