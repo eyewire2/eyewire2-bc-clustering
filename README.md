@@ -14,7 +14,7 @@ The current BC labels are maintained elsewhere: later proofreading, new expert l
 
 | Step | Date | Who | Result | Log |
 |---|---|---|---|---|
-| 0a. Candidates | before 2026-02-05 | machine | Segments with > 35 ribbons, listed in the BC sheet. The clustering run read 46,981 of them with skeleton stats (`spsh_id=2` x `MorphoPyStatsBCs`). A recount on 2026-02-18 (`notebooks/candidate_selection/extract_BCs_from_ribbons.ipynb`) found 47,307, the number in the paper | none |
+| 0a. Candidates | before 2026-02-05 | machine | Segments with > 35 ribbons, listed in the BC sheet. The clustering run read 46,981 of them with skeleton stats (`spsh_id=2` x `MorphoPyStatsBCs`). A recount on 2026-02-18 (`notebooks/candidate_selection/extract_BCs_from_ribbons-new.ipynb`) found 47,307, the number in the paper | none |
 | 0b. Discarded | 2026-02-05 | machine | 5,400 discarded before clustering: 156 fragments, 5,024 failed the quality filters (height, hull size and shape, skeleton length; likely incomplete or needing proofreading), and 220 hull-perimeter outliers within their first-round Leiden cluster. That leaves 41,581 to cluster. How many of the discarded had a human label is not recorded | Notebook outputs only (cells 9, 31, 98). The discarded cells were not exported |
 | 1. Human input | 2026-01-21 | human | Of the 41,581 clustered cells, 5,114 labelled by experts (16 types, incl. 10 NBCs) | `log/BC_types_human_2026-01-21.csv` |
 | 2. Clustering | 2026-02-06 | machine | 16 clusters. 14 were named by their majority human label, 2 had no clear majority (`4`: 445 cells, `11`: 229). The clusters agree with 88% of the human input labels | `log/BC_types_machine_2026-02-06.csv` (`final_cluster`) |
@@ -46,7 +46,7 @@ The methods text is in eyewire2-resource-paper (`article.tex`, section "Bipolar 
 
 | Step | Where |
 |---|---|
-| Candidates: ribbon count > 35 | `notebooks/candidate_selection/extract_BCs_from_ribbons*.ipynb` (output `..._BC_candidates_from_ribbon_counts_thres35.pickle`); ribbons: `src/datajoint_tables/ribbon_counts.py` |
+| Candidates: ribbon count > 35 | `notebooks/candidate_selection/extract_BCs_from_ribbons-new.ipynb` (output `..._BC_candidates_from_ribbon_counts_thres35.pickle`); ribbons: `src/datajoint_tables/ribbon_counts.py` |
 | Quality filters (height > 10 um, hull perimeter < 300, diameter < 80, p/(d pi) ratio) | cells 27-30 (`ood_shape`, `include_in_clustering`); hull: `src/datajoint_tables/convex_hull.py` |
 | Features: z-profile (`z_dens`, 50 B-spline basis, FPCA 12 PCs, density-weighted) + log hull/ribbons/tips/radius stats | cells 23-65; `src/utils/fda.py`, `src/utils/features.py`, `src/datajoint_tables/density_z.py`, `morphopy_stats*.py` |
 | Leiden (k=5, res=2), outlier removal (robust z of hull perimeter, \|rel\|>2.5 or \|abs\|>30) | cells 86-102 |
@@ -68,6 +68,7 @@ Caveats:
 | `docs/` | Figs. 1-3 |
 | `notebooks/clustering/` | `BC_clustering_resource_paper.ipynb`: the clustering notebook as run (formerly "(DO NOT RUN) ..."; earlier copies, `BC_clustering_v1_FDA-embeddings` and bc-typing's `BC_types_machine_2026-02-06`, were byte-identical) |
 | `notebooks/candidate_selection/` | Ribbon-count (> 35) BC candidate extraction |
+| `notebooks/spreadsheet_updates/` | Later ribbon counts and links written into the BC sheet (pre-submission, first submission, revision); see its README |
 | `src/utils/` | Frozen copy of `eyewire2_morphological_clustering.utils` |
 | `src/datajoint_tables/` | Frozen copies of the eyewire2-datajoint feature tables used |
 | `scripts/` | `export_parquet.py` (run's pickle -> HF parquet), `replicate_clustering.py` (re-runs the clustering from the parquet), `plot_label_flow.py` (Fig. 1), `plot_classifier_report.py` (Fig. 3), `data_io.py` (parquet array helpers) |

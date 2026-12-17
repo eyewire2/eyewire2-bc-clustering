@@ -7,7 +7,7 @@ Archive of how the **initial** BC type labels were obtained (resource paper, ear
 - `log/`: labels per step from step 1 on (candidates discarded before clustering are counts only, `DISCARDED` in `plot_label_flow.py`), one row per clustered cell (SegID `cell`), same order in all files. Human input and machine come from the former `bc-typing` repo. Human refinement and sheet today were exported from `eyewire2_track_labels` (branch `labels`) on 2026-12-17.
 - `log/BC_classifier_2026-12-15-11h.csv`: the classifier run behind the 2026-12-15 sheet (trimmed from `V:\data\Eyewire2\database-exports\clf_bcs\`).
 - `docs/`: Fig. 1 (`scripts/plot_label_flow.py`), Fig. 2 (t-SNE copied from eyewire2-figures), Fig. 3 (`scripts/plot_classifier_report.py`).
-- `notebooks/clustering/BC_clustering_resource_paper.ipynb`: the clustering notebook (only copy; earlier copies were identical). `notebooks/candidate_selection/`: ribbon-count candidates.
+- `notebooks/clustering/BC_clustering_resource_paper.ipynb`: the clustering notebook (only copy; earlier copies were identical). `notebooks/candidate_selection/`: ribbon-count candidates. `notebooks/spreadsheet_updates/`: later ribbon-count/link updates of the BC sheet (own README).
 - `src/utils/`, `src/datajoint_tables/`: frozen copies (commits in README).
 - `scripts/`: `export_parquet.py`, `replicate_clustering.py`, `plot_label_flow.py`, `plot_classifier_report.py`, `data_io.py`.
 - Methods text: eyewire2-resource-paper `article.tex` (sections Features, Classification, Bipolar cell typing); not kept here.
