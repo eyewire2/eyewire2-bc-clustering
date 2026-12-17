@@ -1,7 +1,7 @@
 [project]
 name = "eyewire2-bc-clustering"
 version = "0.1.0"
-description = "Code of the initial BC typing (resource paper) and a replication of its clustering from the exported dataframe"
+description = "How the initial BC type labels were obtained: label logs, code snapshots and a replication of the clustering"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 # Versions pinned to eyewire2-morphological-clustering's uv.lock as of the clustering run
